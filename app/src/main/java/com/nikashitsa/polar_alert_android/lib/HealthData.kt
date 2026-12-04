@@ -16,7 +16,7 @@ enum class HealthStatus { UNAVAILABLE, NO_PERMISSION, READY }
 sealed interface HealthSync {
     data object Idle : HealthSync
     data object Reading : HealthSync
-    data class Done(val resting: Int?) : HealthSync
+    data class Done(val reading: HealthData.Reading?) : HealthSync
 }
 
 /** What Google Health and other apps stored in Health Connect, on this phone only. */
@@ -27,7 +27,7 @@ object HealthData {
     )
 
     /** The zones never use [measuredPeak]: a false reading must not raise the limits of a person. */
-    data class Reading(val resting: Int?, val measuredPeak: Int?)
+    data class Reading(val resting: Int?, val restingDays: Int, val measuredPeak: Int?)
 
     suspend fun status(context: Context): HealthStatus {
         if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
@@ -53,6 +53,6 @@ object HealthData {
                 TimeRangeFilter.after(Instant.now().minus(90, ChronoUnit.DAYS)),
             )
         )[HeartRateRecord.BPM_MAX]?.toInt()
-        return Reading(HeartZones.median(resting), peak)
+        return Reading(HeartZones.median(resting), resting.size, peak)
     }
 }

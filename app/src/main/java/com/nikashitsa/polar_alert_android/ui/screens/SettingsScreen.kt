@@ -37,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.nikashitsa.polar_alert_android.R
@@ -236,11 +237,7 @@ fun SettingsScreenContent(
                 when (healthSync) {
                     HealthSync.Idle -> {}
                     HealthSync.Reading -> Text(stringResource(R.string.health_reading))
-                    is HealthSync.Done -> Text(
-                        healthSync.resting?.let { stringResource(R.string.health_synced, it) }
-                            ?: stringResource(R.string.health_no_resting),
-                        color = if (healthSync.resting != null) Colors.White else Colors.Red,
-                    )
+                    is HealthSync.Done -> HealthSyncResult(healthSync.reading)
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -421,6 +418,21 @@ private fun formatInitialDelay(seconds: Int): String = when (seconds) {
     0 -> stringResource(R.string.initial_delay_off)
     SettingsOptions.UNTIL_IN_RANGE -> stringResource(R.string.initial_delay_until_in_range)
     else -> formatDuration(seconds)
+}
+
+@Composable
+private fun HealthSyncResult(reading: HealthData.Reading?) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        when {
+            reading == null -> Text(stringResource(R.string.health_failed), color = Colors.Red)
+            reading.resting == null -> Text(stringResource(R.string.health_no_resting), color = Colors.Red)
+            else -> Text(
+                stringResource(R.string.health_synced, reading.resting) + " " +
+                    pluralStringResource(R.plurals.health_resting_days, reading.restingDays, reading.restingDays)
+            )
+        }
+        reading?.measuredPeak?.let { Text(stringResource(R.string.health_peak, it)) }
+    }
 }
 
 @Composable

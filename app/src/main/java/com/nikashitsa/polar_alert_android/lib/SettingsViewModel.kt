@@ -117,19 +117,19 @@ class SettingsViewModel @Inject constructor(
 
     fun syncHealth() = update {
         _healthSync.value = HealthSync.Reading
-        val resting = readHealth()
-        if (resting != null) repository.setRestingHr(null)
-        _healthSync.value = HealthSync.Done(resting)
+        val reading = readHealth()
+        if (reading?.resting != null) repository.setRestingHr(null)
+        _healthSync.value = HealthSync.Done(reading)
     }
 
-    private suspend fun readHealth(): Int? = try {
+    private suspend fun readHealth(): HealthData.Reading? = try {
         _healthStatus.value = HealthData.status(context)
         if (_healthStatus.value == HealthStatus.READY) {
             val reading = HealthData.read(context)
             Log.d("SettingsViewModel", "Health Connect: $reading")
             reading.resting?.let { repository.setHealthRestingHr(it) }
             reading.measuredPeak?.let { repository.setMeasuredPeak(it) }
-            reading.resting
+            reading
         } else null
     } catch (e: Exception) {
         Log.e("SettingsViewModel", "Health Connect failed", e)

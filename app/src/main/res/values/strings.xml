@@ -114,8 +114,14 @@
     <string name="room_error_server">I cannot open the room (error %1$d)</string>
     <string name="band_name">Band name</string>
     <string name="save">Save</string>
-    <string name="health_sync">Sync resting HR from Google Health</string>
-    <string name="health_synced">✓ Google Health: %1$d bpm resting</string>
+    <string name="health_sync">Sync with Google Health</string>
+    <string name="health_synced">✓ Resting HR: %1$d bpm,</string>
+    <string name="health_peak">Highest HR measured in 90 days: %1$d bpm. The zones don\'t use it.</string>
+    <string name="health_no_resting">Google Health has no resting HR from the last 14 days.</string>
+    <string name="health_failed">Couldn\'t read Google Health.</string>
     <string name="health_reading">Reading Google Health…</string>
-    <string name="health_no_resting">Google Health has no resting HR yet</string>
+    <plurals name="health_resting_days">
+        <item quantity="one">from the last day with data.</item>
+        <item quantity="other">median of the last %1$d days with data.</item>
+    </plurals>
 </resources>
