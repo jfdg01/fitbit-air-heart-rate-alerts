@@ -68,7 +68,6 @@ object SettingsKeys {
     val restingHr = intPreferencesKey("restingHr")
     val healthRestingHr = intPreferencesKey("healthRestingHr")
     val peakHr = intPreferencesKey("peakHr")
-    val measuredPeak = intPreferencesKey("measuredPeak")
     const val BAND_NAME_PREFIX = "bandName:"
     fun bandName(address: String) = stringPreferencesKey(BAND_NAME_PREFIX + address)
 }
@@ -133,8 +132,6 @@ class SettingsRepository @Inject constructor(
     val peakHrFlow: Flow<Int?> = dataStore.data.map { prefs -> prefs[SettingsKeys.peakHr] }
     suspend fun setPeakHr(value: Int?) = setOrRemove(SettingsKeys.peakHr, value)
 
-    val measuredPeakFlow: Flow<Int?> = dataStore.data.map { prefs -> prefs[SettingsKeys.measuredPeak] }
-    suspend fun setMeasuredPeak(value: Int) = set(SettingsKeys.measuredPeak, value)
 
     /**
      * The language tag the user picked (see [AppLanguage]), or null to follow the device.

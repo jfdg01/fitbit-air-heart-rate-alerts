@@ -82,7 +82,6 @@
     <string name="peak_hr">Highest heart rate</string>
     <string name="zones_need_data">Type your resting heart rate, and your age or your highest heart rate, to use the zones.</string>
     <string name="zones_peak_age">The highest heart rate is an estimate from your age. It can be wrong by 10 BPM or more.</string>
-    <string name="zones_peak_measured">Your band measured up to %1$d BPM in the last weeks. This can include false readings.</string>
     <string name="zones_override">Type a value to replace it. Delete it to use the automatic value again.</string>
     <string name="zones_warning">The zones are an estimate. With a heart problem or medication, ask your doctor before you use them.</string>
     <string name="zones_help">Zones help</string>
@@ -113,7 +112,6 @@
     <string name="save">Save</string>
     <string name="health_sync">Sync with Google Health</string>
     <string name="health_synced">✓ Resting HR: %1$d bpm,</string>
-    <string name="health_peak">Highest HR measured in 90 days: %1$d bpm. The zones don\'t use it.</string>
     <string name="health_no_resting">Google Health has no resting HR from the last 14 days.</string>
     <string name="health_failed">Couldn\'t read Google Health.</string>
     <string name="health_reading">Reading Google Health…</string>

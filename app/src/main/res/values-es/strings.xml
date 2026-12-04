@@ -80,7 +80,6 @@
     <string name="peak_hr">Pulso máximo</string>
     <string name="zones_need_data">Escribe tu pulso en reposo, y tu edad o tu pulso máximo, para usar las zonas.</string>
     <string name="zones_peak_age">El pulso máximo es una estimación por tu edad. Puede fallar 10 ppm o más.</string>
-    <string name="zones_peak_measured">Tu pulsera ha medido hasta %1$d ppm en las últimas semanas. Puede incluir errores.</string>
     <string name="zones_override">Escribe un valor para cambiarlo. Bórralo para volver al valor automático.</string>
     <string name="zones_warning">Las zonas son una estimación. Si tienes un problema de corazón o tomas medicación, pregunta a tu médico antes de usarlas.</string>
     <string name="zones_help">Ayuda sobre las zonas</string>
@@ -110,7 +109,6 @@
     <string name="save">Guardar</string>
     <string name="health_sync">Sincronizar con Google Health</string>
     <string name="health_synced">✓ Pulso en reposo: %1$d ppm,</string>
-    <string name="health_peak">Pulso más alto medido en 90 días: %1$d ppm. Las zonas no lo usan.</string>
     <string name="health_no_resting">Google Health no tiene pulso en reposo de los últimos 14 días.</string>
     <string name="health_failed">No se pudo leer Google Health.</string>
     <string name="health_reading">Leyendo Google Health…</string>

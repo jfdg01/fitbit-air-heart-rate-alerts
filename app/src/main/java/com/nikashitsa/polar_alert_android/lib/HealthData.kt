@@ -3,9 +3,7 @@ package com.nikashitsa.polar_alert_android.lib
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
-import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
-import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Instant
@@ -23,11 +21,9 @@ sealed interface HealthSync {
 object HealthData {
     val PERMISSIONS = setOf(
         HealthPermission.getReadPermission(RestingHeartRateRecord::class),
-        HealthPermission.getReadPermission(HeartRateRecord::class),
     )
 
-    /** The zones never use [measuredPeak]: a false reading must not raise the limits of a person. */
-    data class Reading(val resting: Int?, val restingDays: Int, val measuredPeak: Int?)
+    data class Reading(val resting: Int?, val restingDays: Int)
 
     suspend fun status(context: Context): HealthStatus {
         if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
@@ -47,12 +43,6 @@ object HealthData {
                 pageSize = 7,
             )
         ).records.map { it.beatsPerMinute.toInt() }
-        val peak = client.aggregate(
-            AggregateRequest(
-                setOf(HeartRateRecord.BPM_MAX),
-                TimeRangeFilter.after(Instant.now().minus(90, ChronoUnit.DAYS)),
-            )
-        )[HeartRateRecord.BPM_MAX]?.toInt()
-        return Reading(HeartZones.median(resting), resting.size, peak)
+        return Reading(HeartZones.median(resting), resting.size)
     }
 }

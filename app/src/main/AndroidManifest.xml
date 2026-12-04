@@ -12,7 +12,6 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
 
     <!-- The zones use the resting and the highest heart rate that Health Connect holds. -->
-    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
 
     <!-- The search sheet opens Google Health when the band does not share its heart rate. -->

@@ -45,8 +45,6 @@ class SettingsViewModel @Inject constructor(
     val age: StateFlow<Int?> = _age
     private val _restingHr = MutableStateFlow<Int?>(null)
     val restingHr: StateFlow<Int?> = _restingHr
-    private val _measuredPeak = MutableStateFlow<Int?>(null)
-    val measuredPeak: StateFlow<Int?> = _measuredPeak
     private val _healthStatus = MutableStateFlow(HealthStatus.UNAVAILABLE)
     val healthStatus: StateFlow<HealthStatus> = _healthStatus
     private val _healthRestingHr = MutableStateFlow<Int?>(null)
@@ -58,7 +56,6 @@ class SettingsViewModel @Inject constructor(
         observe(repository.zoneFlow, _zone)
         observe(repository.ageFlow, _age)
         observe(repository.restingHrFlow, _restingHr)
-        observe(repository.measuredPeakFlow, _measuredPeak)
         observe(repository.healthRestingHrFlow, _healthRestingHr)
         observe(repository.peakHrFlow, _peakHr)
         // The chosen zone follows the data, so a new resting heart rate moves Min and Max.
@@ -132,7 +129,6 @@ class SettingsViewModel @Inject constructor(
             val reading = HealthData.read(context)
             Log.d("SettingsViewModel", "Health Connect: $reading")
             reading.resting?.let { repository.setHealthRestingHr(it) }
-            reading.measuredPeak?.let { repository.setMeasuredPeak(it) }
             reading
         } else null
     } catch (e: Exception) {

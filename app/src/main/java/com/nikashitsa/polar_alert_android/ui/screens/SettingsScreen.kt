@@ -90,7 +90,6 @@ fun SettingsScreen(
     val restingHr by settings.restingHr.collectAsState()
     val healthRestingHr by settings.healthRestingHr.collectAsState()
     val peakHr by settings.peakHr.collectAsState()
-    val measuredPeak by settings.measuredPeak.collectAsState()
     val healthStatus by settings.healthStatus.collectAsState()
     val healthSync by settings.healthSync.collectAsState()
     val healthPermission = rememberLauncherForActivityResult(
@@ -134,7 +133,6 @@ fun SettingsScreen(
         healthRestingHr = healthRestingHr,
         peakHr = peakHr,
         setPeakHr = settings::setPeakHr,
-        measuredPeak = measuredPeak,
         healthStatus = healthStatus,
         askHealthPermission = { healthPermission.launch(HealthData.PERMISSIONS) },
         healthSync = healthSync,
@@ -178,7 +176,6 @@ fun SettingsScreenContent(
     healthRestingHr: Int? = null,
     peakHr: Int? = null,
     setPeakHr: (Int?) -> Unit = {},
-    measuredPeak: Int? = null,
     healthStatus: HealthStatus = HealthStatus.UNAVAILABLE,
     askHealthPermission: () -> Unit = {},
     healthSync: HealthSync = HealthSync.Idle,
@@ -296,7 +293,6 @@ fun SettingsScreenContent(
                             if (peakHr == null && age != null) {
                                 Text(stringResource(R.string.zones_peak_age))
                             }
-                            measuredPeak?.let { Text(stringResource(R.string.zones_peak_measured, it)) }
                             Text(stringResource(R.string.zones_override))
                             Text(stringResource(R.string.zones_warning))
                         }
@@ -463,7 +459,6 @@ private fun HealthSyncResult(reading: HealthData.Reading?) {
                 pluralStringResource(R.plurals.health_resting_days, reading.restingDays, reading.restingDays)
         )
     }
-    reading?.measuredPeak?.let { Text(stringResource(R.string.health_peak, it)) }
 }
 
 @Composable
