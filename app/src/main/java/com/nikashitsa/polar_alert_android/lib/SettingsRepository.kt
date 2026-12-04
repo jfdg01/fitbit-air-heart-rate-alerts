@@ -50,6 +50,7 @@ object SettingsOptions {
 
     // A long name makes a slow line for the voice.
     const val NAME_MAX = 10
+    const val BAND_NAME_MAX = 30
 }
 
 object SettingsKeys {
@@ -68,6 +69,8 @@ object SettingsKeys {
     val healthRestingHr = intPreferencesKey("healthRestingHr")
     val peakHr = intPreferencesKey("peakHr")
     val measuredPeak = intPreferencesKey("measuredPeak")
+    const val BAND_NAME_PREFIX = "bandName:"
+    fun bandName(address: String) = stringPreferencesKey(BAND_NAME_PREFIX + address)
 }
 
 @Singleton
@@ -79,6 +82,17 @@ class SettingsRepository @Inject constructor(
     /** The runner's name, which the voice says in the zone alerts. Empty until the user types one. */
     val nameFlow: Flow<String> = get(SettingsKeys.name, "")
     suspend fun setName(value: String) = set(SettingsKeys.name, value.trim().take(SettingsOptions.NAME_MAX).trimEnd())
+
+    val bandNamesFlow: Flow<Map<String, String>> = dataStore.data.map { prefs ->
+        prefs.asMap().entries
+            .filter { it.key.name.startsWith(SettingsKeys.BAND_NAME_PREFIX) }
+            .associate { it.key.name.removePrefix(SettingsKeys.BAND_NAME_PREFIX) to it.value as String }
+    }
+    suspend fun setBandName(address: String, value: String) {
+        val name = value.trim().take(SettingsOptions.BAND_NAME_MAX).trimEnd()
+        val key = SettingsKeys.bandName(address)
+        dataStore.edit { prefs -> if (name.isEmpty()) prefs.remove(key) else prefs[key] = name }
+    }
 
     val volumeFlow: Flow<Int> = get(SettingsKeys.volume, SettingsDefaults.VOLUME)
     suspend fun setVolume(value: Int) = set(SettingsKeys.volume, value.coerceIn(0, 100))

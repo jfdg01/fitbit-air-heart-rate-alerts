@@ -1,5 +1,7 @@
 package com.nikashitsa.polar_alert_android.ui.screens
 
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.clickable
@@ -83,6 +85,7 @@ fun SettingsScreen(
     val peakHr by settings.peakHr.collectAsState()
     val measuredPeak by settings.measuredPeak.collectAsState()
     val healthStatus by settings.healthStatus.collectAsState()
+    val context = LocalContext.current
     val healthPermission = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract()
     ) { settings.refreshHealth() }
@@ -127,6 +130,13 @@ fun SettingsScreen(
         measuredPeak = measuredPeak,
         healthStatus = healthStatus,
         askHealthPermission = { healthPermission.launch(HealthData.PERMISSIONS) },
+        syncHealth = {
+            settings.syncHealth { resting ->
+                val text = if (resting != null) context.getString(R.string.health_synced, resting)
+                else context.getString(R.string.health_no_resting)
+                Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+            }
+        },
         playSound = sound::play,
         language = language,
         setLanguage = settings::setLanguage,
@@ -168,6 +178,7 @@ fun SettingsScreenContent(
     measuredPeak: Int? = null,
     healthStatus: HealthStatus = HealthStatus.UNAVAILABLE,
     askHealthPermission: () -> Unit = {},
+    syncHealth: () -> Unit = {},
     playSound: (SoundType) -> Unit = {},
     language: AppLanguage = AppLanguage.DEFAULT,
     setLanguage: (AppLanguage) -> Unit = {},
@@ -222,9 +233,9 @@ fun SettingsScreenContent(
                 NumberField(peak, SettingsOptions.PEAK_HR, setPeakHr, clear = { setPeakHr(null) })
                 Text(" " + stringResource(R.string.bpm))
             }
-            if (healthStatus == HealthStatus.NO_PERMISSION) {
-                AppTextButton(onClick = askHealthPermission) {
-                    Text(stringResource(R.string.zones_read_health))
+            if (healthStatus != HealthStatus.UNAVAILABLE) {
+                AppTextButton(onClick = if (healthStatus == HealthStatus.READY) syncHealth else askHealthPermission) {
+                    Text(stringResource(R.string.health_sync))
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.chevron))
                 }
             }

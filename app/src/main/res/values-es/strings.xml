@@ -81,7 +81,6 @@
     <string name="years">años</string>
     <string name="resting_hr">Pulso en reposo</string>
     <string name="peak_hr">Pulso máximo</string>
-    <string name="zones_read_health">Leer de Health Connect</string>
     <string name="zones_need_data">Escribe tu pulso en reposo, y tu edad o tu pulso máximo, para usar las zonas.</string>
     <string name="zones_peak_age">El pulso máximo es una estimación por tu edad. Puede fallar 10 ppm o más.</string>
     <string name="zones_peak_measured">Tu pulsera ha medido hasta %1$d ppm en las últimas semanas. Puede incluir errores.</string>
@@ -110,4 +109,9 @@
     <string name="room_error_advertise">No puedo anunciar la sala (error %1$d)</string>
     <string name="room_error_scan">No puedo buscar la sala (error %1$d)</string>
     <string name="room_error_server">No puedo abrir la sala (error %1$d)</string>
+    <string name="band_name">Nombre de la pulsera</string>
+    <string name="save">Guardar</string>
+    <string name="health_sync">Traer pulso en reposo de Google Health</string>
+    <string name="health_synced">Pulso en reposo: %1$d ppm</string>
+    <string name="health_no_resting">Google Health aún no tiene pulso en reposo</string>
 </resources>

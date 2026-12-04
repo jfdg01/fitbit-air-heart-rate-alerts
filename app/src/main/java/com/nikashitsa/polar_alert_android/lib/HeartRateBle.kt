@@ -33,6 +33,9 @@ import javax.inject.Singleton
 
 data class BleDevice(val address: String, val name: String)
 
+fun BleDevice.label(names: Map<String, String>): String =
+    names[address] ?: if (address.length < 5) name else "$name · ${address.takeLast(5)}"
+
 /** Android delivers the value of the standard Heart Rate Measurement characteristic (2A37) as bytes. */
 fun parseHeartRate(value: ByteArray): Int? {
     val flags = value.getOrNull(0)?.toInt() ?: return null

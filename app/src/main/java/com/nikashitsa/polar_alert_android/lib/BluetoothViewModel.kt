@@ -7,6 +7,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
@@ -21,6 +24,7 @@ import kotlin.random.Random
 class BluetoothViewModel @Inject constructor(
     private val ble: HeartRateBle,
     room: Room,
+    private val settings: SettingsRepository,
 ): ViewModel() {
 
     private val tag = "BluetoothViewModel"
@@ -32,8 +36,15 @@ class BluetoothViewModel @Inject constructor(
     private val _deviceConnectionState = MutableStateFlow<DeviceConnectionState>(DeviceConnectionState.Disconnected())
     val deviceConnectionState = _deviceConnectionState.asStateFlow()
 
-    private val _deviceName = MutableStateFlow("")
-    val deviceName = _deviceName.asStateFlow()
+    val bandNames = settings.bandNamesFlow.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    private val _connectedDevice = MutableStateFlow<BleDevice?>(null)
+    val deviceName = combine(_connectedDevice, bandNames) { device, names -> device?.label(names) ?: "" }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, "")
+
+    fun renameBand(address: String, name: String) {
+        viewModelScope.launch { settings.setBandName(address, name) }
+    }
 
     private val _batteryStatusFeature = MutableStateFlow(BatteryStatusFeature())
     val batteryStatusFeature = _batteryStatusFeature.asStateFlow()
@@ -57,7 +68,7 @@ class BluetoothViewModel @Inject constructor(
         }
         ble.onConnected = { device ->
             Log.d(tag, "CONNECTED: ${device.address}")
-            _deviceName.value = device.name
+            _connectedDevice.value = device
             _hrFeature.value = HrFeature(true)
             _deviceConnectionState.value = DeviceConnectionState.Connected(device.address)
         }
@@ -158,7 +169,7 @@ class BluetoothViewModel @Inject constructor(
     /** Pretends a strap with HR and battery support has connected. */
     private fun startDemo() {
         Log.d(tag, "startDemo")
-        _deviceName.value = DEMO_DEVICE_NAME
+        _connectedDevice.value = DEMO_DEVICE
         _hrFeature.value = HrFeature(true)
         _batteryStatusFeature.value = BatteryStatusFeature(true, DEMO_BATTERY_LEVEL)
         _deviceConnectionState.value = DeviceConnectionState.Connected(DEMO_ADDRESS)

@@ -110,20 +110,26 @@ class SettingsViewModel @Inject constructor(
     fun setPeakHr(value: Int?) = update { repository.setPeakHr(value) }
     fun setRestingHr(value: Int?) = update { repository.setRestingHr(value) }
 
-    /** Runs each time the screen opens: Google Health adds a new resting heart rate each day. */
-    fun refreshHealth() = update {
-        try {
-            _healthStatus.value = HealthData.status(context)
-            if (_healthStatus.value == HealthStatus.READY) {
-                val reading = HealthData.read(context)
-                Log.d("SettingsViewModel", "Health Connect: $reading")
-                reading.resting?.let { repository.setHealthRestingHr(it) }
-                reading.measuredPeak?.let { repository.setMeasuredPeak(it) }
-            }
-        } catch (e: Exception) {
-            // The user can still type the values.
-            Log.e("SettingsViewModel", "Health Connect failed", e)
-        }
+    fun refreshHealth() = update { readHealth() }
+
+    fun syncHealth(onResult: (Int?) -> Unit) = update {
+        val resting = readHealth()
+        if (resting != null) repository.setRestingHr(null)
+        onResult(resting)
+    }
+
+    private suspend fun readHealth(): Int? = try {
+        _healthStatus.value = HealthData.status(context)
+        if (_healthStatus.value == HealthStatus.READY) {
+            val reading = HealthData.read(context)
+            Log.d("SettingsViewModel", "Health Connect: $reading")
+            reading.resting?.let { repository.setHealthRestingHr(it) }
+            reading.measuredPeak?.let { repository.setMeasuredPeak(it) }
+            reading.resting
+        } else null
+    } catch (e: Exception) {
+        Log.e("SettingsViewModel", "Health Connect failed", e)
+        null
     }
 
     fun setVibrate(value: Boolean) = update { repository.setVibrate(value) }

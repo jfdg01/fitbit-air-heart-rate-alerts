@@ -9,7 +9,7 @@ plugins {
 val javaVersion = 21
 
 val commitCount: Int = runCatching {
-    "git rev-list --count HEAD".runCommand().trim().toInt() + 33
+    "git rev-list --count HEAD".runCommand().trim().toInt() + 40
 }.getOrElse {
     100
 }
