@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Настройки</string>
     <string name="language">Язык</string>
-    <string name="heart_rate">Пульс</string>
-    <string name="min">Мин.</string>
-    <string name="max">Макс.</string>
     <string name="alert">Оповещение</string>
     <string name="volume_down">Тише</string>
     <string name="volume_up">Громче</string>

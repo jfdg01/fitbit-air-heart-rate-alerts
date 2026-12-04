@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Inställningar</string>
     <string name="language">Språk</string>
-    <string name="heart_rate">Puls</string>
-    <string name="min">Min</string>
-    <string name="max">Max</string>
     <string name="alert">Larm</string>
     <string name="volume_down">Sänk volymen</string>
     <string name="volume_up">Höj volymen</string>

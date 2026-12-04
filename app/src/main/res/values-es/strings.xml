@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Ajustes</string>
     <string name="language">Idioma</string>
-    <string name="heart_rate">Frecuencia cardíaca</string>
-    <string name="min">Mín.</string>
-    <string name="max">Máx.</string>
     <string name="alert">Alerta</string>
     <string name="volume_down">Bajar volumen</string>
     <string name="volume_up">Subir volumen</string>
@@ -121,4 +118,6 @@
         <item quantity="one">del último día con dato.</item>
         <item quantity="other">mediana de los últimos %1$d días con dato.</item>
     </plurals>
+    <string name="close">Cerrar</string>
+    <string name="alert_range">Rango de alerta</string>
 </resources>

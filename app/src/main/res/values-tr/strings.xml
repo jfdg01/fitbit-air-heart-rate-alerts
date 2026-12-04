@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Ayarlar</string>
     <string name="language">Dil</string>
-    <string name="heart_rate">Nabız</string>
-    <string name="min">Min</string>
-    <string name="max">Maks</string>
     <string name="alert">Uyarı</string>
     <string name="volume_down">Sesi azalt</string>
     <string name="volume_up">Sesi artır</string>

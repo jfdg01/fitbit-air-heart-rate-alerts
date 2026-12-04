@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Réglages</string>
     <string name="language">Langue</string>
-    <string name="heart_rate">Fréquence cardiaque</string>
-    <string name="min">Min</string>
-    <string name="max">Max</string>
     <string name="alert">Alerte</string>
     <string name="volume_down">Baisser le volume</string>
     <string name="volume_up">Monter le volume</string>

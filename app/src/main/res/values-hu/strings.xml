@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Beállítások</string>
     <string name="language">Nyelv</string>
-    <string name="heart_rate">Pulzus</string>
-    <string name="min">Min.</string>
-    <string name="max">Max.</string>
     <string name="alert">Riasztás</string>
     <string name="volume_down">Halkítás</string>
     <string name="volume_up">Hangosítás</string>

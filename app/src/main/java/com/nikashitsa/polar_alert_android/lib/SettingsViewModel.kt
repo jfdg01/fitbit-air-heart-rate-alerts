@@ -115,6 +115,10 @@ class SettingsViewModel @Inject constructor(
     private val _healthSync = MutableStateFlow<HealthSync>(HealthSync.Idle)
     val healthSync: StateFlow<HealthSync> = _healthSync
 
+    fun dismissHealthSync() {
+        _healthSync.value = HealthSync.Idle
+    }
+
     fun syncHealth() = update {
         _healthSync.value = HealthSync.Reading
         val reading = readHealth()

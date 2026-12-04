@@ -20,6 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -83,9 +86,14 @@ fun RoomSection(viewModel: RoomViewModel = hiltViewModel()) {
                     gap()
                     AppButton(stringResource(R.string.room_cancel)) { typing = false; code = "" }
                 } else {
-                    AppButton(stringResource(R.string.room_create)) { withPermissions(HOST_PERMISSIONS, room::create) }
-                    gap()
-                    AppButton(stringResource(R.string.room_join)) { typing = true }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(Modifier.weight(1f)) {
+                            AppButton(stringResource(R.string.room_create)) { withPermissions(HOST_PERMISSIONS, room::create) }
+                        }
+                        Box(Modifier.weight(1f)) {
+                            AppButton(stringResource(R.string.room_join)) { typing = true }
+                        }
+                    }
                 }
             }
             is RoomState.Hosting -> {

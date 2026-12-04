@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Nastavení</string>
     <string name="language">Jazyk</string>
-    <string name="heart_rate">Tepová frekvence</string>
-    <string name="min">Min.</string>
-    <string name="max">Max.</string>
     <string name="alert">Upozornění</string>
     <string name="volume_down">Ztišit</string>
     <string name="volume_up">Zesílit</string>

@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">설정</string>
     <string name="language">언어</string>
-    <string name="heart_rate">심박수</string>
-    <string name="min">최소</string>
-    <string name="max">최대</string>
     <string name="alert">알림</string>
     <string name="volume_down">볼륨 낮추기</string>
     <string name="volume_up">볼륨 높이기</string>

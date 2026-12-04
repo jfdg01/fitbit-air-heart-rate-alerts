@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Nastavitve</string>
     <string name="language">Jezik</string>
-    <string name="heart_rate">Srčni utrip</string>
-    <string name="min">Min.</string>
-    <string name="max">Maks.</string>
     <string name="alert">Opozorilo</string>
     <string name="volume_down">Tišje</string>
     <string name="volume_up">Glasneje</string>

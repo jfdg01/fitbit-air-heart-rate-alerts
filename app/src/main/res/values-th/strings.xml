@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">การตั้งค่า</string>
     <string name="language">ภาษา</string>
-    <string name="heart_rate">อัตราการเต้นหัวใจ</string>
-    <string name="min">ต่ำสุด</string>
-    <string name="max">สูงสุด</string>
     <string name="alert">การแจ้งเตือน</string>
     <string name="volume_down">ลดเสียง</string>
     <string name="volume_up">เพิ่มเสียง</string>

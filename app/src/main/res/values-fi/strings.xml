@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Asetukset</string>
     <string name="language">Kieli</string>
-    <string name="heart_rate">Syke</string>
-    <string name="min">Min</string>
-    <string name="max">Maks</string>
     <string name="alert">Hälytys</string>
     <string name="volume_down">Hiljemmalle</string>
     <string name="volume_up">Kovemmalle</string>

@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">设置</string>
     <string name="language">语言</string>
-    <string name="heart_rate">心率</string>
-    <string name="min">最低</string>
-    <string name="max">最高</string>
     <string name="alert">提醒</string>
     <string name="volume_down">降低音量</string>
     <string name="volume_up">提高音量</string>

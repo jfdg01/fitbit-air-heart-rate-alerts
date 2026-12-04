@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Ustawienia</string>
     <string name="language">Język</string>
-    <string name="heart_rate">Tętno</string>
-    <string name="min">Min.</string>
-    <string name="max">Maks.</string>
     <string name="alert">Alarm</string>
     <string name="volume_down">Ciszej</string>
     <string name="volume_up">Głośniej</string>

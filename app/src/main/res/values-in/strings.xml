@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Pengaturan</string>
     <string name="language">Bahasa</string>
-    <string name="heart_rate">Detak jantung</string>
-    <string name="min">Min</string>
-    <string name="max">Maks</string>
     <string name="alert">Peringatan</string>
     <string name="volume_down">Kecilkan volume</string>
     <string name="volume_up">Besarkan volume</string>

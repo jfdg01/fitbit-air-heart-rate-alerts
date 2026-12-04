@@ -19,6 +19,13 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.material.icons.filled.Close
+import kotlinx.coroutines.delay
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nikashitsa.polar_alert_android.ui.components.AppButton
@@ -132,6 +139,7 @@ fun SettingsScreen(
         askHealthPermission = { healthPermission.launch(HealthData.PERMISSIONS) },
         healthSync = healthSync,
         syncHealth = settings::syncHealth,
+        dismissHealthSync = settings::dismissHealthSync,
         playSound = sound::play,
         language = language,
         setLanguage = settings::setLanguage,
@@ -175,6 +183,7 @@ fun SettingsScreenContent(
     askHealthPermission: () -> Unit = {},
     healthSync: HealthSync = HealthSync.Idle,
     syncHealth: () -> Unit = {},
+    dismissHealthSync: () -> Unit = {},
     playSound: (SoundType) -> Unit = {},
     language: AppLanguage = AppLanguage.DEFAULT,
     setLanguage: (AppLanguage) -> Unit = {},
@@ -190,8 +199,13 @@ fun SettingsScreenContent(
         modifier = Modifier
             .fillMaxSize()
             .background(Colors.Black)
-            .padding(16.dp, 40.dp, 16.dp, 16.dp)
+            .padding(16.dp, 40.dp, 16.dp, 16.dp),
+    ) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
             .verticalScroll(scrollState),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = stringResource(R.string.settings), style = Fonts.textXlBold)
@@ -199,13 +213,24 @@ fun SettingsScreenContent(
             LanguageSelector(value = language, setValue = setLanguage)
         }
 
-        Spacer(modifier = Modifier.height(40.dp))
-
-        SettingRow(label = stringResource(R.string.runner_name)) {
-            NameField(name, setName)
+        SettingSection(title = stringResource(R.string.connection)) {
+            SettingRow(label = stringResource(R.string.device)) {
+                AppTextButton(onClick = {
+                    showPicker = true
+                }) {
+                    Text(text = deviceName)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.chevron))
+                }
+            }
+            if (batteryStatusFeature.isSupported) {
+                SettingRow(label = stringResource(R.string.battery)) {
+                    Text(stringResource(R.string.battery_value, batteryStatusFeature.batteryLevel))
+                }
+            }
+            SettingRow(label = stringResource(R.string.runner_name)) {
+                NameField(name, setName)
+            }
         }
-
-        Spacer(modifier = Modifier.height(40.dp))
 
         SettingSection(
             title = stringResource(R.string.zones),
@@ -234,13 +259,9 @@ fun SettingsScreenContent(
                     Text(stringResource(R.string.health_sync))
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.chevron))
                 }
-                when (healthSync) {
-                    HealthSync.Idle -> {}
-                    HealthSync.Reading -> Text(stringResource(R.string.health_reading))
-                    is HealthSync.Done -> HealthSyncResult(healthSync.reading)
-                }
+                HealthSyncBanner(healthSync, dismissHealthSync)
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             val ready = resting != null && peak != null && peak > resting
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HeartZones.NUMBERS.forEach { n ->
@@ -249,7 +270,17 @@ fun SettingsScreenContent(
             }
             Spacer(modifier = Modifier.height(12.dp))
             if (!ready) {
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(stringResource(R.string.zones_need_data))
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(40.dp)) {
+                Text(stringResource(R.string.alert_range))
+                Spacer(modifier = Modifier.weight(1f))
+                NumberField(hrMin, SettingsOptions.HR_LOWEST..SettingsOptions.HR_HIGHEST, setHrMin, Modifier.width(48.dp))
+                Text(" – ")
+                NumberField(hrMax, SettingsOptions.HR_LOWEST..SettingsOptions.HR_HIGHEST, setHrMax, Modifier.width(48.dp))
+                Text(" " + stringResource(R.string.bpm))
             }
             if (showZonesHelp) {
                 AlertDialog(
@@ -273,21 +304,6 @@ fun SettingsScreenContent(
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        SettingSection(title = stringResource(R.string.heart_rate)) {
-            SettingRow(label = stringResource(R.string.min)) {
-                NumberField(hrMin, SettingsOptions.HR_LOWEST..SettingsOptions.HR_HIGHEST, setHrMin)
-                Text(" " + stringResource(R.string.bpm))
-            }
-            SettingRow(label = stringResource(R.string.max)) {
-                NumberField(hrMax, SettingsOptions.HR_LOWEST..SettingsOptions.HR_HIGHEST, setHrMax)
-                Text(" " + stringResource(R.string.bpm))
-            }
-        }
-
-        Spacer(modifier = Modifier.height(40.dp))
 
         SettingSection(title = stringResource(R.string.alert)) {
             Row(
@@ -349,31 +365,9 @@ fun SettingsScreenContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(40.dp))
-
-        SettingSection(title = stringResource(R.string.connection)) {
-            SettingRow(label = stringResource(R.string.device)) {
-                AppTextButton(onClick = {
-                    showPicker = true
-                }) {
-                    Text(text = deviceName)
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.chevron))
-                }
-            }
-            if (batteryStatusFeature.isSupported) {
-                SettingRow(label = stringResource(R.string.battery)) {
-                    Text(stringResource(R.string.battery_value, batteryStatusFeature.batteryLevel))
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(40.dp))
-
         roomSection()
-
-        Spacer(modifier = Modifier.height(40.dp))
-        Spacer(modifier = Modifier.weight(1f))
-
+    }
+        Spacer(modifier = Modifier.height(12.dp))
         AppButton(stringResource(R.string.start), onClick = onNext)
 
         if (showPicker) {
@@ -389,9 +383,9 @@ private fun ZoneButton(number: Int, selected: Boolean, enabled: Boolean, onClick
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .height(48.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(if (selected) Colors.White else Colors.Gray)
+            .height(40.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(if (selected) Colors.White else Colors.Black)
             .clickable(enabled = enabled, onClick = onClick),
     ) {
         Text(
@@ -421,18 +415,55 @@ private fun formatInitialDelay(seconds: Int): String = when (seconds) {
 }
 
 @Composable
-private fun HealthSyncResult(reading: HealthData.Reading?) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        when {
-            reading == null -> Text(stringResource(R.string.health_failed), color = Colors.Red)
-            reading.resting == null -> Text(stringResource(R.string.health_no_resting), color = Colors.Red)
-            else -> Text(
-                stringResource(R.string.health_synced, reading.resting) + " " +
-                    pluralStringResource(R.plurals.health_resting_days, reading.restingDays, reading.restingDays)
-            )
+private fun HealthSyncBanner(sync: HealthSync, dismiss: () -> Unit) {
+    var shown by remember { mutableStateOf<HealthSync>(HealthSync.Idle) }
+    if (sync != HealthSync.Idle) shown = sync
+    LaunchedEffect(sync) {
+        if (sync is HealthSync.Done) {
+            delay(HEALTH_BANNER_MS)
+            dismiss()
         }
-        reading?.measuredPeak?.let { Text(stringResource(R.string.health_peak, it)) }
     }
+    AnimatedVisibility(visible = sync != HealthSync.Idle, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+        Row(
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Colors.Black)
+                .padding(start = 12.dp, top = 4.dp, bottom = 8.dp),
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.weight(1f).padding(top = 8.dp),
+            ) {
+                when (val s = shown) {
+                    HealthSync.Idle -> {}
+                    HealthSync.Reading -> Text(stringResource(R.string.health_reading))
+                    is HealthSync.Done -> HealthSyncResult(s.reading)
+                }
+            }
+            IconButton(onClick = dismiss) {
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.close))
+            }
+        }
+    }
+}
+
+private const val HEALTH_BANNER_MS = 10_000L
+
+@Composable
+private fun HealthSyncResult(reading: HealthData.Reading?) {
+    when {
+        reading == null -> Text(stringResource(R.string.health_failed), color = Colors.Red)
+        reading.resting == null -> Text(stringResource(R.string.health_no_resting), color = Colors.Red)
+        else -> Text(
+            stringResource(R.string.health_synced, reading.resting) + " " +
+                pluralStringResource(R.plurals.health_resting_days, reading.restingDays, reading.restingDays)
+        )
+    }
+    reading?.measuredPeak?.let { Text(stringResource(R.string.health_peak, it)) }
 }
 
 @Composable
@@ -441,8 +472,15 @@ fun SettingSection(
     titleAction: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Colors.Gray)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 40.dp)) {
             Text(text = title, style = Fonts.textLgBold)
             titleAction()
         }

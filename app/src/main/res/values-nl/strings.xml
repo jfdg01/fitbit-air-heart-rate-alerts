@@ -16,9 +16,6 @@
     <!-- Settings -->
     <string name="settings">Instellingen</string>
     <string name="language">Taal</string>
-    <string name="heart_rate">Hartslag</string>
-    <string name="min">Min</string>
-    <string name="max">Max</string>
     <string name="alert">Alarm</string>
     <string name="volume_down">Zachter</string>
     <string name="volume_up">Harder</string>
