@@ -115,6 +115,7 @@
     <string name="band_name">Band name</string>
     <string name="save">Save</string>
     <string name="health_sync">Sync resting HR from Google Health</string>
-    <string name="health_synced">Resting HR: %1$d bpm</string>
+    <string name="health_synced">✓ Google Health: %1$d bpm resting</string>
+    <string name="health_reading">Reading Google Health…</string>
     <string name="health_no_resting">Google Health has no resting HR yet</string>
 </resources>

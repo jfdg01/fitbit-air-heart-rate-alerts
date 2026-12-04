@@ -112,10 +112,14 @@ class SettingsViewModel @Inject constructor(
 
     fun refreshHealth() = update { readHealth() }
 
-    fun syncHealth(onResult: (Int?) -> Unit) = update {
+    private val _healthSync = MutableStateFlow<HealthSync>(HealthSync.Idle)
+    val healthSync: StateFlow<HealthSync> = _healthSync
+
+    fun syncHealth() = update {
+        _healthSync.value = HealthSync.Reading
         val resting = readHealth()
         if (resting != null) repository.setRestingHr(null)
-        onResult(resting)
+        _healthSync.value = HealthSync.Done(resting)
     }
 
     private suspend fun readHealth(): Int? = try {

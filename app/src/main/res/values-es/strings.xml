@@ -112,6 +112,7 @@
     <string name="band_name">Nombre de la pulsera</string>
     <string name="save">Guardar</string>
     <string name="health_sync">Traer pulso en reposo de Google Health</string>
-    <string name="health_synced">Pulso en reposo: %1$d ppm</string>
+    <string name="health_synced">✓ Google Health: %1$d ppm en reposo</string>
+    <string name="health_reading">Leyendo Google Health…</string>
     <string name="health_no_resting">Google Health aún no tiene pulso en reposo</string>
 </resources>

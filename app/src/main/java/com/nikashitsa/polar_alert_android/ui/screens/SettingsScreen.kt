@@ -1,7 +1,5 @@
 package com.nikashitsa.polar_alert_android.ui.screens
 
-import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.clickable
@@ -11,6 +9,7 @@ import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.nikashitsa.polar_alert_android.lib.HealthData
 import com.nikashitsa.polar_alert_android.lib.HealthStatus
+import com.nikashitsa.polar_alert_android.lib.HealthSync
 import com.nikashitsa.polar_alert_android.lib.HeartZones
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -85,7 +84,7 @@ fun SettingsScreen(
     val peakHr by settings.peakHr.collectAsState()
     val measuredPeak by settings.measuredPeak.collectAsState()
     val healthStatus by settings.healthStatus.collectAsState()
-    val context = LocalContext.current
+    val healthSync by settings.healthSync.collectAsState()
     val healthPermission = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract()
     ) { settings.refreshHealth() }
@@ -130,13 +129,8 @@ fun SettingsScreen(
         measuredPeak = measuredPeak,
         healthStatus = healthStatus,
         askHealthPermission = { healthPermission.launch(HealthData.PERMISSIONS) },
-        syncHealth = {
-            settings.syncHealth { resting ->
-                val text = if (resting != null) context.getString(R.string.health_synced, resting)
-                else context.getString(R.string.health_no_resting)
-                Toast.makeText(context, text, Toast.LENGTH_LONG).show()
-            }
-        },
+        healthSync = healthSync,
+        syncHealth = settings::syncHealth,
         playSound = sound::play,
         language = language,
         setLanguage = settings::setLanguage,
@@ -178,6 +172,7 @@ fun SettingsScreenContent(
     measuredPeak: Int? = null,
     healthStatus: HealthStatus = HealthStatus.UNAVAILABLE,
     askHealthPermission: () -> Unit = {},
+    healthSync: HealthSync = HealthSync.Idle,
     syncHealth: () -> Unit = {},
     playSound: (SoundType) -> Unit = {},
     language: AppLanguage = AppLanguage.DEFAULT,
@@ -237,6 +232,15 @@ fun SettingsScreenContent(
                 AppTextButton(onClick = if (healthStatus == HealthStatus.READY) syncHealth else askHealthPermission) {
                     Text(stringResource(R.string.health_sync))
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.chevron))
+                }
+                when (healthSync) {
+                    HealthSync.Idle -> {}
+                    HealthSync.Reading -> Text(stringResource(R.string.health_reading))
+                    is HealthSync.Done -> Text(
+                        healthSync.resting?.let { stringResource(R.string.health_synced, it) }
+                            ?: stringResource(R.string.health_no_resting),
+                        color = if (healthSync.resting != null) Colors.White else Colors.Red,
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))

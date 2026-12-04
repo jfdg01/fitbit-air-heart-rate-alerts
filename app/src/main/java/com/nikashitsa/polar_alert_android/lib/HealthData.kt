@@ -5,15 +5,19 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
-import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
+import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Instant
-import java.time.LocalDateTime
-import java.time.Period
 import java.time.temporal.ChronoUnit
 
 enum class HealthStatus { UNAVAILABLE, NO_PERMISSION, READY }
+
+sealed interface HealthSync {
+    data object Idle : HealthSync
+    data object Reading : HealthSync
+    data class Done(val resting: Int?) : HealthSync
+}
 
 /** What Google Health and other apps stored in Health Connect, on this phone only. */
 object HealthData {
@@ -43,14 +47,12 @@ object HealthData {
                 pageSize = 7,
             )
         ).records.map { it.beatsPerMinute.toInt() }
-        val now = LocalDateTime.now()
-        val daily = client.aggregateGroupByPeriod(
-            AggregateGroupByPeriodRequest(
+        val peak = client.aggregate(
+            AggregateRequest(
                 setOf(HeartRateRecord.BPM_MAX),
-                TimeRangeFilter.between(now.minusDays(90), now),
-                Period.ofDays(1),
+                TimeRangeFilter.after(Instant.now().minus(90, ChronoUnit.DAYS)),
             )
-        ).mapNotNull { it.result[HeartRateRecord.BPM_MAX]?.toInt() }
-        return Reading(HeartZones.median(resting), daily.maxOrNull())
+        )[HeartRateRecord.BPM_MAX]?.toInt()
+        return Reading(HeartZones.median(resting), peak)
     }
 }
